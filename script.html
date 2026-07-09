@@ -1,0 +1,253 @@
+<script>
+
+let students=[];
+
+let selectedStudent=null;
+
+// 시작
+window.onload=function(){
+
+    google.script.run
+    .withSuccessHandler(loadStudents)
+    .getStudents();
+
+    const ids=[
+        "korean",
+        "math",
+        "english",
+        "reading",
+        "etc"
+    ];
+
+    ids.forEach(id=>{
+
+        document
+        .getElementById(id)
+        .addEventListener("input",calculate);
+
+    });
+
+}
+
+
+// 학생목록 불러오기
+function loadStudents(data){
+
+    students=data;
+
+    let select=document.getElementById("student");
+
+    select.innerHTML="<option value=''>학생 선택</option>";
+
+    data.forEach(function(s){
+
+        let op=document.createElement("option");
+
+        op.value=s[0];
+
+        op.text=s[1];
+
+        select.appendChild(op);
+
+    });
+
+}
+
+
+
+// 총 공부시간 계산
+function calculate(){
+
+    let korean=Number(document.getElementById("korean").value)||0;
+
+    let math=Number(document.getElementById("math").value)||0;
+
+    let english=Number(document.getElementById("english").value)||0;
+
+    let reading=Number(document.getElementById("reading").value)||0;
+
+    let etc=Number(document.getElementById("etc").value)||0;
+
+    let total=korean+math+english+reading+etc;
+
+    document.getElementById("total").innerHTML=total;
+
+}
+// 저장하기
+function saveStudy(){
+
+    const number=document.getElementById("student").value;
+    const pw=document.getElementById("pw").value;
+
+    if(number==""){
+
+        alert("학생을 선택하세요.");
+
+        return;
+
+    }
+
+    if(pw==""){
+
+        alert("비밀번호를 입력하세요.");
+
+        return;
+
+    }
+
+    // 학생정보 찾기
+    selectedStudent=students.find(function(s){
+
+        return s[0]==number;
+
+    });
+
+    if(selectedStudent==null){
+
+        alert("학생 정보를 찾을 수 없습니다.");
+
+        return;
+
+    }
+
+    // 비밀번호 확인
+    if(selectedStudent[2]!=pw){
+
+        alert("비밀번호가 올바르지 않습니다.");
+
+        return;
+
+    }
+
+    const korean=Number(document.getElementById("korean").value)||0;
+
+    const math=Number(document.getElementById("math").value)||0;
+
+    const english=Number(document.getElementById("english").value)||0;
+
+    const reading=Number(document.getElementById("reading").value)||0;
+
+    const etc=Number(document.getElementById("etc").value)||0;
+
+    const total=korean+math+english+reading+etc;
+
+    const data={
+
+        number:number,
+
+        name:selectedStudent[1],
+
+        korean:korean,
+
+        math:math,
+
+        english:english,
+
+        reading:reading,
+
+        etc:etc,
+
+        total:total
+
+    };
+
+    google.script.run
+
+    .withSuccessHandler(afterSave)
+
+    .saveStudy(data);
+
+}
+
+
+
+// 저장 후 처리
+function afterSave(result){
+
+    if(result=="already"){
+
+        alert("오늘은 이미 제출했습니다.");
+
+        return;
+
+    }
+
+    if(result=="success"){
+
+        finishSave();
+
+        return;
+
+    }
+
+    alert("저장 중 오류가 발생했습니다.");
+
+}
+// 저장 완료
+function finishSave(){
+
+    const total=Number(document.getElementById("total").innerHTML);
+
+    let message="";
+
+    if(total>=180){
+
+        message="🏆 정말 대단해요!\n오늘 최고의 공부를 했어요!";
+
+    }else if(total>=120){
+
+        message="🌟 오늘도 정말 열심히 공부했네요!";
+
+    }else if(total>=60){
+
+        message="👍 꾸준히 하는 모습이 멋져요!";
+
+    }else{
+
+        message="💪 내일은 조금 더 도전해봐요!";
+
+    }
+
+    alert("저장되었습니다.\n\n총 공부시간 : "+total+"분\n\n"+message);
+
+    clearForm();
+
+}
+
+
+
+// 입력 초기화
+function clearForm(){
+
+    document.getElementById("student").selectedIndex=0;
+
+    document.getElementById("pw").value="";
+
+    document.getElementById("korean").value=0;
+
+    document.getElementById("math").value=0;
+
+    document.getElementById("english").value=0;
+
+    document.getElementById("reading").value=0;
+
+    document.getElementById("etc").value=0;
+
+    calculate();
+
+}
+
+
+
+// 엔터키 저장
+document.addEventListener("keydown",function(e){
+
+    if(e.key==="Enter"){
+
+        saveStudy();
+
+    }
+
+});
+
+</script>
